@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_gen-case__marshmallow__unknown-fields-tracking__api-contract__d99aa414_gpt-5.4_bt8zkpaf/repo  (read & edit files here)
+- Docker container: bugbash-b6fb511f  (test here, repo mounted at /repo)
+
+## Problem Statement
+**Title: Fields disappearing from serialized output after upgrading marshmallow**
+
+Hi, I just upgraded marshmallow to the latest dev version and I'm seeing some really strange behavior in my API responses — some fields that were previously showing up in my JSON output are now silently missing.
+
+I have a schema where I define some fields as load-only in the class definition (so they only appear during deserialization), and then in certain parts of my application I create instances of that schema with a different set of load-only fields passed to the constructor. Before the upgrade, the constructor arguments would take priority and I'd get exactly the fields I specified as load-only. Now it seems like the library is combining both sets together, so I end up with MORE fields being treated as load-only than I intended. The result is that some fields that should be in my API response just vanish.
+
+Same issue happens with dump-only fields — when I pass dump-only to the constructor while also having some in my class definition, they get merged together instead of the constructor values winning. This breaks a pattern I've been using where I selectively override which fields are restricted depending on the API endpoint.
+
+At first I thought it was a caching issue or maybe something changed in how Python handles set operations across versions, so I tried downgrading Python from 3.12 to 3.11 but the problem persists. I also checked if maybe one of my dependencies (like flask or webargs) was doing something weird, but it really seems to be marshmallow itself.
+
+My CI pipeline is now failing because integration tests check the shape of API responses and several expected fields are no longer present. The serialized output is just... incomplete. Some endpoints return objects with fewer keys than before and downstream consumers are breaking because they expect those fields.
+
+Environment:
+- Python 3.11.4
+- marshmallow latest dev
+- Ubuntu 22.04
+- Also reproduced on macOS Ventura
+
+This is a pretty bad regression for anyone who customizes field visibility per-instance. Would really appreciate a fix or at least a note about the behavior change. Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-b6fb511f bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__marshmallow__unknown-fields-tracking__api-contract__d99aa414_gpt-5.4_bt8zkpaf/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-b6fb511f bash -c "cd /repo && python3 -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1-expected4] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025-expected0] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025-expected1] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025.12-expected2] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025.123456-expected3] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp_ms-1000-expected6] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp_ms-1384043025000-expected5] tests/test_utils.py::test_from_timestamp[1676386740-expected0] tests/test_utils.py::test_from_timestamp[1676386740.58-expected1] tests/test_utils.py::test_from_timestamp_ms[1000-expected1] tests/test_utils.py::test_from_timestamp_ms[1676386740000-expected0] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__marshmallow__unknown-fields-tracking__api-contract__d99aa414_gpt-5.4_bt8zkpaf/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__marshmallow__unknown-fields-tracking__api-contract__d99aa414_gpt-5.4_bt8zkpaf/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-b6fb511f bash -c "cd /repo && python3 -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1-expected4] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025-expected0] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025-expected1] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025.12-expected2] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp-1384043025.123456-expected3] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp_ms-1000-expected6] tests/test_deserialization.py::TestFieldDeserialization::test_timestamp_field_deserialization[timestamp_ms-1384043025000-expected5] tests/test_utils.py::test_from_timestamp[1676386740-expected0] tests/test_utils.py::test_from_timestamp[1676386740.58-expected1] tests/test_utils.py::test_from_timestamp_ms[1000-expected1] tests/test_utils.py::test_from_timestamp_ms[1676386740000-expected0] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__marshmallow__unknown-fields-tracking__api-contract__d99aa414_gpt-5.4_bt8zkpaf/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

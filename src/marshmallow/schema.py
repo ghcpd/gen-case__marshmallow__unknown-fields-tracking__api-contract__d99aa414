@@ -411,8 +411,8 @@ class Schema(metaclass=SchemaMeta):
         only: types.StrSequenceOrSet | None = None,
         exclude: types.StrSequenceOrSet = (),
         many: bool | None = None,
-        load_only: types.StrSequenceOrSet = (),
-        dump_only: types.StrSequenceOrSet = (),
+        load_only: types.StrSequenceOrSet | None = None,
+        dump_only: types.StrSequenceOrSet | None = None,
         partial: bool | types.StrSequenceOrSet | None = None,
         unknown: types.UnknownOption | None = None,
     ):
@@ -428,8 +428,8 @@ class Schema(metaclass=SchemaMeta):
         self.exclude: set[typing.Any] | typing.MutableSet[typing.Any] = set(
             self.opts.exclude
         ) | set(exclude)
-        self.load_only = set(load_only) | set(self.opts.load_only)
-        self.dump_only = set(dump_only) | set(self.opts.dump_only)
+        self.load_only = set(self.opts.load_only) if load_only is None else set(load_only)
+        self.dump_only = set(self.opts.dump_only) if dump_only is None else set(dump_only)
         self.partial = partial
         self.unknown: types.UnknownOption = (
             self.opts.unknown if unknown is None else unknown

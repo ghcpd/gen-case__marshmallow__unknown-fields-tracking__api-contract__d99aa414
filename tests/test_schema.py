@@ -2484,6 +2484,33 @@ class TestLoadOnly:
         assert "str_load_only" in result
         assert "str_regular" in result
 
+    def test_constructor_load_only_overrides_meta(self, data):
+        schema = self.MySchema(load_only=("str_regular",))
+
+        result = schema.dump(data)
+
+        assert "str_load_only" in result
+        assert "str_dump_only" in result
+        assert "str_regular" not in result
+
+    def test_constructor_dump_only_overrides_meta(self, data):
+        schema = self.MySchema(dump_only=("str_regular",))
+
+        result = schema.load(data, unknown=EXCLUDE)
+
+        assert "str_dump_only" in result
+        assert "str_load_only" in result
+        assert "str_regular" not in result
+
+    def test_constructor_empty_visibility_overrides_meta(self, data):
+        schema = self.MySchema(load_only=(), dump_only=())
+
+        dumped = schema.dump(data)
+        loaded = schema.load(data, unknown=EXCLUDE)
+
+        assert "str_load_only" in dumped
+        assert "str_dump_only" in loaded
+
     # regression test for https://github.com/marshmallow-code/marshmallow/pull/765
     def test_url_field_requre_tld_false(self):
         class NoTldTestSchema(Schema):
